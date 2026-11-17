@@ -80,7 +80,9 @@ export function CartCheckout({ label = "Checkout" }: CartCheckoutProps) {
         {isCheckingOut || isUpdatingCart ? (
           <Loader2 className="size-4 animate-spin" aria-hidden="true" />
         ) : null}
-        {isCheckingOut ? "Redirecting..." : isUpdatingCart ? "Updating cart..." : label}
+        <span>
+          {isCheckingOut ? "Redirecting..." : isUpdatingCart ? "Updating cart..." : label}
+        </span>
       </Button>
       {checkoutError ? (
         <p className="text-xs text-destructive" id={checkoutErrorId} role="alert">

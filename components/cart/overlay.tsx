@@ -16,6 +16,7 @@ import { useCart } from "@/lib/cart/client";
 import { useCartDrawer } from "./context";
 import { CartLineItems } from "./line-item";
 import { CartSummary } from "./summary";
+import { CartTieredProgress } from "./tiered-progress";
 import { CartWarnings } from "./warnings";
 
 function CartCountBadge() {
@@ -92,7 +93,10 @@ function OverlayContent() {
   }
   return (
     <div className="flex h-full flex-col">
-      <div className="grid flex-1 content-start gap-5 overflow-y-auto px-2.5 py-5">
+      <div className="px-2.5 pt-2 pb-1">
+        <CartTieredProgress />
+      </div>
+      <div className="grid flex-1 content-start gap-5 overflow-y-auto px-2.5 py-4">
         <CartWarnings />
         <CartLineItems lines={cart.lines.nodes} />
       </div>

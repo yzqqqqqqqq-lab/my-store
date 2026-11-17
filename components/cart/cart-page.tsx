@@ -11,6 +11,7 @@ import { useSuspenseCart } from "@/lib/cart/client";
 
 import { CartLineItems } from "./line-item";
 import { CartSummary } from "./summary";
+import { CartTieredProgress } from "./tiered-progress";
 import { CartWarnings } from "./warnings";
 
 export function CartPageContent() {
@@ -37,7 +38,12 @@ export function CartPageContent() {
           {cart.totalQuantity}
         </span>
       }
-      summary={<CartSummary cart={cart} />}
+      summary={
+        <div className="grid gap-5">
+          <CartTieredProgress />
+          <CartSummary cart={cart} />
+        </div>
+      }
       warnings={<CartWarnings />}
     >
       <CartLineItems lines={cart.lines.nodes} />
