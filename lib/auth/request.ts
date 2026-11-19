@@ -8,6 +8,7 @@ import {
 } from "@shopify/hydrogen/customer-account";
 
 import { shopConfig } from "@/lib/config";
+import type { CommerceLocale } from "@/lib/config/types";
 
 import type { SessionData } from "./types";
 
@@ -224,11 +225,14 @@ export function createCustomerSessionManager(request: Request): WritableCustomer
 
 const POWERED_BY = "Vercel Shop (Next.js, Shopify, Hydrogen)";
 
-export function createCustomerRequestContext(request: Request): ShopifyRequestContext {
+export function createCustomerRequestContext(
+  request: Request,
+  commerceLocale?: CommerceLocale,
+): ShopifyRequestContext {
   const context = createShopifyRequestContext({
     i18n: {
-      country: shopConfig.localization.country,
-      language: shopConfig.localization.language,
+      country: commerceLocale?.country ?? shopConfig.localization.country,
+      language: commerceLocale?.language ?? shopConfig.localization.language,
     },
     request,
   });

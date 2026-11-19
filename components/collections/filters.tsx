@@ -1,9 +1,10 @@
+import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
 import { Skeleton } from "@/components/ui/skeleton";
 import type { Facets } from "@/lib/filters/types";
 
-import { CollectionFilterSidebar } from "./filters-client";
+import { CollectionFilterSidebar, type FilterSidebarLabels } from "./filters-client";
 
 interface CollectionFiltersProps {
   facets: Facets | Promise<Facets>;
@@ -25,8 +26,16 @@ export function CollectionFilters({ facets }: CollectionFiltersProps) {
 }
 
 async function ResolvedCollectionFilters({ facets }: ResolvedCollectionFiltersProps) {
-  const { filters, priceRange } = await facets;
-  return <CollectionFilterSidebar filters={filters} priceRange={priceRange} />;
+  const [{ filters, priceRange }, t] = await Promise.all([facets, getTranslations("Collections")]);
+  const labels: FilterSidebarLabels = {
+    applyPrice: t("applyPrice"),
+    from: t("from"),
+    maxPrice: t("maxPrice"),
+    minPrice: t("minPrice"),
+    price: t("priceRange"),
+    to: t("to"),
+  };
+  return <CollectionFilterSidebar filters={filters} labels={labels} priceRange={priceRange} />;
 }
 
 export function CollectionFiltersSkeleton() {

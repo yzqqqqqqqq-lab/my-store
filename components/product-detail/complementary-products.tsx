@@ -3,19 +3,26 @@ import Image from "next/image";
 import { Price } from "@/components/product/price";
 import { ImagePlaceholder } from "@/components/ui/image-placeholder";
 import { Link } from "@/components/ui/link";
+import type { CommerceLocale } from "@/lib/config/types";
 import { getProductRecommendations } from "@/lib/product/server";
 import type { ProductCard } from "@/lib/product/types";
 
 export async function ComplementaryProducts({
   handle,
   limit,
+  locale,
   title,
 }: {
   handle: string;
   limit: number;
+  locale?: CommerceLocale;
   title: string;
 }) {
-  const complementary = await getProductRecommendations({ handle, intent: "COMPLEMENTARY" });
+  const complementary = await getProductRecommendations({
+    handle,
+    intent: "COMPLEMENTARY",
+    locale,
+  });
   if (complementary.length === 0) return null;
   return (
     <div className="grid gap-2.5" data-slot="complementary-products">

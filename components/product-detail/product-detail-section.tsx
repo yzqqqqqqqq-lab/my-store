@@ -1,9 +1,14 @@
 import { cn } from "cn";
 import { MinusIcon, PlusIcon } from "lucide-react";
+import { getTranslations } from "next-intl/server";
 import { type ReactNode, Suspense } from "react";
 
 import { BundleComponents, BundleParents } from "@/components/product-detail/bundle-components";
-import { BuyButtons, PurchaseOptions } from "@/components/product-detail/buy-buttons";
+import {
+  BuyButtons,
+  type BuyButtonsLabels,
+  PurchaseOptions,
+} from "@/components/product-detail/buy-buttons";
 import { BuyWithShopLogo } from "@/components/product-detail/buy-with-shop-logo";
 import { ComplementaryProducts } from "@/components/product-detail/complementary-products";
 import { GiftCardPurchaseForm } from "@/components/product-detail/gift-card-purchase-form";
@@ -30,6 +35,7 @@ import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
 import { shopConfig } from "@/lib/config";
+import type { CommerceLocale } from "@/lib/config/types";
 import {
   getProductPurchaseOptions,
   getSelectedColorImage,
@@ -41,15 +47,33 @@ import {
 import { type SelectedOptions } from "@/lib/product/types";
 import type { ProductDetails, ProductVariant } from "@/lib/product/types";
 
-export function ProductDetailSection({
+export async function ProductDetailSection({
+  locale,
   product,
   selectedOptionsPromise,
   variantPromise,
 }: {
+  locale?: CommerceLocale;
   product: ProductDetails;
   selectedOptionsPromise: Promise<SelectedOptions>;
   variantPromise: Promise<ProductVariant | undefined>;
 }) {
+  const t = await getTranslations("Product");
+  const buyButtonsLabels: BuyButtonsLabels = {
+    addToCart: t("addToCart"),
+    addingToCart: t("addingToCart"),
+    chooseBundleItems: t("chooseBundleItems"),
+    decreaseQuantity: t("decreaseQuantity"),
+    increaseQuantity: t("increaseQuantity"),
+    itemQuantity: t("itemQuantity"),
+    oneTimePurchase: t("oneTimePurchase"),
+    outOfStock: t("outOfStock"),
+    purchaseOptions: t("purchaseOptions"),
+    recurringPurchase: t("recurringPurchase"),
+    subscriptionDetails: t("subscriptionDetails"),
+    subscriptionUnavailable: t("subscriptionUnavailable"),
+  };
+
   return (
     <>
       <ProductSchema
@@ -78,7 +102,13 @@ export function ProductDetailSection({
       />
       <div className="grid gap-10 lg:grid-cols-10 lg:items-start lg:gap-5">
         <ProductMediaArea product={product} selectedOptionsPromise={selectedOptionsPromise} />
-        <ProductInfoArea product={product} variantPromise={variantPromise} />
+        <ProductInfoArea
+          labels={buyButtonsLabels}
+          locale={locale}
+          product={product}
+          t={t}
+          variantPromise={variantPromise}
+        />
       </div>
     </>
   );
@@ -158,10 +188,16 @@ async function ResolvedColorImageCarousel({
 }
 
 function ProductInfoArea({
+  labels,
+  locale,
   product,
+  t,
   variantPromise,
 }: {
+  labels: BuyButtonsLabels;
+  locale?: CommerceLocale;
   product: ProductDetails;
+  t: (key: string) => string;
   variantPromise: Promise<ProductVariant | undefined>;
 }) {
   const { options, handle, descriptionHtml } = product;
@@ -189,6 +225,7 @@ function ProductInfoArea({
 
         {singleVariant ? (
           <ProductInfoContent
+            labels={labels}
             priceSlot={
               !product.hasUniformPricing ? (
                 <Suspense fallback={<div className="h-7" aria-hidden />}>
@@ -205,22 +242,36 @@ function ProductInfoArea({
               <ProductInfoFallback
                 allInStock={allInStock}
                 hasOptions={hasOptions}
+                labels={labels}
                 product={product}
                 showLabel={showBuyLabel}
               />
             }
           >
-            <ResolvedProductInfo product={product} variantPromise={variantPromise} />
+            <ResolvedProductInfo
+              labels={labels}
+              product={product}
+              variantPromise={variantPromise}
+            />
           </Suspense>
         )}
       </div>
 
       {!product.isGiftCard && shopConfig.pdp.bundles.isEnabled ? (
-        <BundleRelationships variant={product.defaultVariant} />
+        <BundleRelationships
+          availableTitle={t("availableInBundles")}
+          includesTitle={t("bundleIncludes")}
+          variant={product.defaultVariant}
+        />
       ) : null}
 
       {!product.isGiftCard && shopConfig.pdp.complementaryProducts.isEnabled ? (
-        <ComplementaryProducts handle={handle} limit={4} title="Pairs Well With" />
+        <ComplementaryProducts
+          handle={handle}
+          limit={4}
+          locale={locale}
+          title={t("pairsWellWith")}
+        />
       ) : null}
 
       <ProductInfoDescription descriptionHtml={descriptionHtml} />
@@ -244,21 +295,27 @@ async function ResolvedProductPrice({
 }
 
 async function ResolvedProductInfo({
+  labels,
   product,
   variantPromise,
 }: {
+  labels: BuyButtonsLabels;
   product: ProductDetails;
   variantPromise: Promise<ProductVariant | undefined>;
 }) {
-  return <ProductInfoContent product={product} selectedVariant={await variantPromise} />;
+  return (
+    <ProductInfoContent labels={labels} product={product} selectedVariant={await variantPromise} />
+  );
 }
 
 // The store is seeded from the URL-resolved variant so server HTML and client state agree on first paint.
 function ProductInfoContent({
+  labels,
   priceSlot,
   product,
   selectedVariant,
 }: {
+  labels: BuyButtonsLabels;
   priceSlot?: ReactNode;
   product: ProductDetails;
   selectedVariant: ProductVariant | undefined;
@@ -280,9 +337,10 @@ function ProductInfoContent({
           <GiftCardPurchaseForm />
         ) : (
           <BuyButtons
-            fallbackVariant={fallbackVariant}
             availableForSale={product.availableForSale}
             buyWithShop={shopConfig.pdp.buyWithShop.isEnabled}
+            fallbackVariant={fallbackVariant}
+            labels={labels}
             quantityPicker={shopConfig.pdp.quantityPicker.isEnabled}
           />
         )}
@@ -292,13 +350,15 @@ function ProductInfoContent({
 }
 
 function ProductInfoFallback({
-  showLabel,
   allInStock,
   hasOptions,
+  labels,
   product,
+  showLabel,
 }: {
   allInStock: boolean;
   hasOptions: boolean;
+  labels: BuyButtonsLabels;
   product: ProductDetails;
   showLabel: boolean;
 }) {
@@ -313,6 +373,7 @@ function ProductInfoFallback({
       ) : (
         <BuyButtonsFallback
           allInStock={allInStock}
+          labels={labels}
           showLabel={showLabel}
           variant={product.defaultVariant}
         />
@@ -322,13 +383,21 @@ function ProductInfoFallback({
 }
 
 // Bundle relationships are product-level, so keep them in the static shell.
-function BundleRelationships({ variant }: { variant: ProductVariant | undefined }) {
+function BundleRelationships({
+  availableTitle,
+  includesTitle,
+  variant,
+}: {
+  availableTitle: string;
+  includesTitle: string;
+  variant: ProductVariant | undefined;
+}) {
   if (!variant) return null;
   if (variant.components.length === 0 && variant.bundleParents.length === 0) return null;
   return (
     <div className="grid gap-5">
-      <BundleComponents components={variant.components} title="Bundle Includes" />
-      <BundleParents variants={variant.bundleParents} title="Available in Bundles" />
+      <BundleComponents components={variant.components} title={includesTitle} />
+      <BundleParents variants={variant.bundleParents} title={availableTitle} />
     </div>
   );
 }
@@ -385,10 +454,12 @@ function QuantityPickerFallback() {
 
 function BuyButtonsFallback({
   allInStock,
+  labels,
   showLabel,
   variant,
 }: {
   allInStock: boolean;
+  labels?: BuyButtonsLabels;
   showLabel: boolean;
   variant: ProductVariant | undefined;
 }) {
@@ -398,6 +469,7 @@ function BuyButtonsFallback({
       {variant ? (
         <PurchaseOptions
           disabled
+          labels={labels}
           plans={plans}
           price={variant.price}
           requiresSellingPlan={variant.requiresSellingPlan}
@@ -407,7 +479,11 @@ function BuyButtonsFallback({
       <div className="flex flex-wrap gap-2.5">
         {shopConfig.pdp.quantityPicker.isEnabled ? <QuantityPickerFallback /> : null}
         <div className="flex h-12 min-w-40 flex-1 items-center justify-center rounded-lg bg-primary text-sm font-medium text-primary-foreground">
-          {showLabel ? (allInStock ? "Add to Cart" : "Out of Stock") : null}
+          {showLabel
+            ? allInStock
+              ? (labels?.addToCart ?? "Add to Cart")
+              : (labels?.outOfStock ?? "Out of Stock")
+            : null}
         </div>
       </div>
       {shopConfig.pdp.buyWithShop.isEnabled && !selectedPlan && !variant?.requiresSellingPlan ? (

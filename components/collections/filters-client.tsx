@@ -29,6 +29,15 @@ import { formatCurrencySymbol, formatPrice } from "@/lib/money";
 
 import { usePublishedFacets } from "./collection-browse-provider";
 
+export interface FilterSidebarLabels {
+  applyPrice?: string;
+  from?: string;
+  maxPrice?: string;
+  minPrice?: string;
+  price?: string;
+  to?: string;
+}
+
 interface FilterSheetProps {
   children: ReactNode;
   label: string;
@@ -51,21 +60,33 @@ export function FilterSheet({ children, label, trigger }: FilterSheetProps) {
 
 interface PublishedCollectionFiltersProps {
   fallback: ReactNode;
+  labels?: FilterSidebarLabels;
 }
 
 // The collection layout's filter sheet shows the facets of the last results a page rendered, so it keeps them while the next view loads.
-export function PublishedCollectionFilters({ fallback }: PublishedCollectionFiltersProps) {
+export function PublishedCollectionFilters({ fallback, labels }: PublishedCollectionFiltersProps) {
   const facets = usePublishedFacets();
   if (!facets) return fallback;
-  return <CollectionFilterSidebar filters={facets.filters} priceRange={facets.priceRange} />;
+  return (
+    <CollectionFilterSidebar
+      filters={facets.filters}
+      labels={labels}
+      priceRange={facets.priceRange}
+    />
+  );
 }
 
 interface CollectionFilterSidebarProps {
   filters: Filter[];
+  labels?: FilterSidebarLabels;
   priceRange?: PriceRange;
 }
 
-export function CollectionFilterSidebar({ filters, priceRange }: CollectionFilterSidebarProps) {
+export function CollectionFilterSidebar({
+  filters,
+  labels,
+  priceRange,
+}: CollectionFilterSidebarProps) {
   const state = useCollection();
   const actions = useCollectionActions();
   const priceFilter = state.filters.find((filter) => filter.price)?.price;
@@ -130,25 +151,25 @@ export function CollectionFilterSidebar({ filters, priceRange }: CollectionFilte
       ) : null}
 
       {priceRange ? (
-        <FilterSection title="Price">
+        <FilterSection title={labels?.price ?? "Price"}>
           <div className="flex items-center gap-2">
             <PriceInput
               currencyCode={priceRange.currencyCode}
-              label="Minimum price"
+              label={labels?.minPrice ?? "Minimum price"}
               onChange={(min) => setPriceInputs((prev) => ({ ...prev, min }))}
-              placeholder="From"
+              placeholder={labels?.from ?? "From"}
               value={minInput}
             />
             <span className="text-muted-foreground">–</span>
             <PriceInput
               currencyCode={priceRange.currencyCode}
-              label="Maximum price"
+              label={labels?.maxPrice ?? "Maximum price"}
               onChange={(max) => setPriceInputs((prev) => ({ ...prev, max }))}
-              placeholder="To"
+              placeholder={labels?.to ?? "To"}
               value={maxInput}
             />
             <button
-              aria-label="Apply price"
+              aria-label={labels?.applyPrice ?? "Apply price"}
               className="flex size-8 cursor-pointer items-center justify-center rounded-lg bg-primary text-primary-foreground transition-colors hover:bg-primary/90"
               onClick={() => applyPrice(parsePriceValue(minInput), parsePriceValue(maxInput))}
               type="button"

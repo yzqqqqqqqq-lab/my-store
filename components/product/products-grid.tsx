@@ -1,8 +1,10 @@
 import { cn } from "cn";
+import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
 import { ProductCard, ProductCardSkeleton } from "@/components/product-card/product-card";
 import { Link } from "@/components/ui/link";
+import type { CommerceLocale } from "@/lib/config/types";
 import { getSearchIndexProducts } from "@/lib/product/server";
 
 interface ProductsGridSkeletonProps {
@@ -24,10 +26,21 @@ interface ProductsGridProps {
   collectionUrl?: string;
   eagerCount?: number;
   limit: number;
+  locale?: CommerceLocale;
   title: string;
 }
 
-export function ProductsGrid({ collectionUrl, eagerCount = 0, limit, title }: ProductsGridProps) {
+export async function ProductsGrid({
+  collectionUrl,
+  eagerCount = 0,
+  limit,
+  locale,
+  title,
+}: ProductsGridProps) {
+  const [tCommon, tProduct] = await Promise.all([
+    getTranslations("Common"),
+    getTranslations("Product"),
+  ]);
   return (
     <div className="grid gap-4">
       <div className="flex items-center justify-between">
@@ -37,12 +50,18 @@ export function ProductsGrid({ collectionUrl, eagerCount = 0, limit, title }: Pr
             href={collectionUrl}
             className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
           >
-            View All
+            {tCommon("viewAll")}
           </Link>
         )}
       </div>
       <Suspense fallback={<ProductsGridSkeleton count={limit} />}>
-        <ProductsGridContent eagerCount={eagerCount} limit={limit} outOfStockText="Out of Stock" />
+        <ProductsGridContent
+          eagerCount={eagerCount}
+          limit={limit}
+          locale={locale}
+          outOfStockText={tProduct("outOfStock")}
+          quickShopText={tProduct("choose")}
+        />
       </Suspense>
     </div>
   );
@@ -51,15 +70,20 @@ export function ProductsGrid({ collectionUrl, eagerCount = 0, limit, title }: Pr
 async function ProductsGridContent({
   eagerCount,
   limit,
+  locale,
   outOfStockText,
+  quickShopText,
 }: {
   eagerCount: number;
   limit: number;
+  locale?: CommerceLocale;
   outOfStockText: string;
+  quickShopText: string;
 }) {
   // Use the search index (not the products connection) so these match the first items on /collections/all.
   const { products } = await getSearchIndexProducts({
     limit,
+    locale,
   });
   if (products.length === 0) return null;
   return (
@@ -70,7 +94,7 @@ async function ProductsGridContent({
           loading={index < eagerCount ? "eager" : "lazy"}
           product={product}
           outOfStockText={outOfStockText}
-          quickShopText="Choose"
+          quickShopText={quickShopText}
         />
       ))}
     </div>

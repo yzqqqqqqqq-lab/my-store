@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import { type ReactNode, Suspense } from "react";
 
 import { ProductCard } from "@/components/product-card/product-card";
@@ -24,6 +25,11 @@ interface CollectionResultsProps {
 }
 
 interface BrowseResultsGridProps {
+  noProductsAvailableText: string;
+  noProductsFoundText: string;
+  noProductsMatchTemplate: string;
+  outOfStockText: string;
+  quickShopText: string;
   results: BrowseResults;
 }
 
@@ -53,28 +59,60 @@ export function BrowseResultsFallback() {
 
 // Renders a collection page's grid under the layout's CollectionBrowseFrame and hands its facets and data search to the layout's toolbar.
 export async function CollectionResults({ results }: CollectionResultsProps) {
-  const resolved = await results;
+  const [resolved, tCollections, tProduct] = await Promise.all([
+    results,
+    getTranslations("Collections"),
+    getTranslations("Product"),
+  ]);
   return (
     <>
       <BrowsePublisher dataSearch={resolved.dataSearch} facets={resolved.facets} />
-      <BrowseResultsGrid results={resolved} />
+      <BrowseResultsGrid
+        noProductsAvailableText={tCollections("noProductsAvailable")}
+        noProductsFoundText={tCollections("noProductsFound")}
+        noProductsMatchTemplate={tCollections.raw("noProductsMatch") as string}
+        outOfStockText={tProduct("outOfStock")}
+        quickShopText={tProduct("choose")}
+        results={resolved}
+      />
     </>
   );
 }
 
 async function StreamedResultsGrid({ results }: { results: Promise<BrowseResults> }) {
-  return <BrowseResultsGrid results={await results} />;
+  const [resolved, tCollections, tProduct] = await Promise.all([
+    results,
+    getTranslations("Collections"),
+    getTranslations("Product"),
+  ]);
+  return (
+    <BrowseResultsGrid
+      noProductsAvailableText={tCollections("noProductsAvailable")}
+      noProductsFoundText={tCollections("noProductsFound")}
+      noProductsMatchTemplate={tCollections.raw("noProductsMatch") as string}
+      outOfStockText={tProduct("outOfStock")}
+      quickShopText={tProduct("choose")}
+      results={resolved}
+    />
+  );
 }
 
-function BrowseResultsGrid({ results }: BrowseResultsGridProps) {
+function BrowseResultsGrid({
+  noProductsAvailableText,
+  noProductsFoundText,
+  noProductsMatchTemplate,
+  outOfStockText,
+  quickShopText,
+  results,
+}: BrowseResultsGridProps) {
   const { dataSearch, pageInfo, products, source } = results;
   if (products.length === 0) {
     const query = source.type === "search" ? source.query : undefined;
     return (
       <div className="py-10 text-center">
-        <h2 className="mb-2 text-2xl">No products found</h2>
+        <h2 className="mb-2 text-2xl">{noProductsFoundText}</h2>
         <p className="text-muted-foreground">
-          {query ? `We couldn't find any products matching "${query}"` : "No products available"}
+          {query ? noProductsMatchTemplate.replace("{query}", query) : noProductsAvailableText}
         </p>
       </div>
     );
@@ -91,8 +129,8 @@ function BrowseResultsGrid({ results }: BrowseResultsGridProps) {
           key={product.id}
           loading={index < 5 ? "eager" : "lazy"}
           product={product}
-          outOfStockText="Out of Stock"
-          quickShopText="Choose"
+          outOfStockText={outOfStockText}
+          quickShopText={quickShopText}
         />
       ))}
     </InfiniteProductGrid>

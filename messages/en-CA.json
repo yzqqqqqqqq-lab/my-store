@@ -1,0 +1,102 @@
+{
+  "Common": {
+    "close": "Close",
+    "error": "An error occurred",
+    "loading": "Loading...",
+    "retry": "Try again",
+    "updating": "Updating…",
+    "viewAll": "View All",
+    "noResults": "No results"
+  },
+  "Nav": {
+    "account": "Account",
+    "cart": "Cart",
+    "search": "Search products...",
+    "shop": "Shop"
+  },
+  "Home": {
+    "heroTitle": "A Storefront Built on Vercel Shop",
+    "heroSubtitle": "Agent-ready commerce, powered by Shopify, Next, and Eve.",
+    "featuredProducts": "Products"
+  },
+  "Product": {
+    "addToCart": "Add to Cart",
+    "addingToCart": "Adding to Cart...",
+    "availableInBundles": "Available in Bundles",
+    "bundleIncludes": "Bundle Includes",
+    "bundleItem": "Bundle item",
+    "choose": "Choose",
+    "chooseBundleItems": "Choose bundle items",
+    "decreaseQuantity": "Decrease quantity",
+    "increaseQuantity": "Increase quantity",
+    "itemQuantity": "Item quantity",
+    "oneTimePurchase": "One-time purchase",
+    "outOfStock": "Out of Stock",
+    "pairsWellWith": "Pairs Well With",
+    "purchaseOptions": "Purchase options",
+    "quantity": "Quantity",
+    "recurringPurchase": "Recurring purchase.",
+    "subscriptionDetails": "Subscription details are shown at checkout.",
+    "subscriptionUnavailable": "Subscription unavailable",
+    "youMayAlsoLike": "You May Also Like"
+  },
+  "Cart": {
+    "apply": "Apply",
+    "checkout": "Checkout",
+    "closeCart": "Close cart",
+    "continueShopping": "Continue Shopping",
+    "discount": "Discount",
+    "discountCode": "Discount code",
+    "discounts": "Discounts",
+    "emptyTitle": "Your cart is empty",
+    "enterValidDiscount": "Enter a valid discount code",
+    "estimatedTotal": "Estimated total",
+    "goToCheckout": "Go to Checkout",
+    "loadingCart": "Loading cart…",
+    "notApplicable": "Not applicable",
+    "redirecting": "Redirecting...",
+    "removeDiscount": "Remove discount",
+    "removeItem": "Remove item",
+    "reviewItems": "Review your cart items and proceed to checkout",
+    "taxShippingNote": "Taxes and shipping calculated at checkout.",
+    "title": "Cart",
+    "updatingCart": "Updating cart..."
+  },
+  "TieredProgress": {
+    "addMore": "Add <strong>{amount}</strong> more to unlock <strong>{reward}</strong>!",
+    "unlockedAll": "🎉 You have unlocked all tier discounts!"
+  },
+  "Collections": {
+    "allProductsTitle": "Products",
+    "applyPrice": "Apply price",
+    "bestMatches": "Best Matches",
+    "bestSelling": "Best Selling",
+    "dateNewToOld": "Date: New to Old",
+    "dateOldToNew": "Date: Old to New",
+    "filterBy": "Filter by {filter}: {value}",
+    "filters": "Filters",
+    "from": "From",
+    "maxPrice": "Maximum price",
+    "minPrice": "Minimum price",
+    "nameAToZ": "Name: A-Z",
+    "nameZToA": "Name: Z-A",
+    "noProductsAvailable": "No products available",
+    "noProductsFound": "No products found",
+    "noProductsMatch": "We couldn't find any products matching \"{query}\"",
+    "priceHighToLow": "Price: High to Low",
+    "priceLowToHigh": "Price: Low to High",
+    "priceRange": "Price",
+    "removeFilter": "Remove filter: {label}",
+    "sort": "Sort",
+    "to": "To"
+  },
+  "Search": {
+    "resultsFor": "for \"{query}\"",
+    "searchResultsFor": "Search results for \"{query}\"",
+    "title": "Search"
+  },
+  "Footer": {
+    "allRightsReserved": "All rights reserved.",
+    "poweredBy": "Powered by Shopify"
+  }
+}

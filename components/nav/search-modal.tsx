@@ -22,7 +22,18 @@ import { SEARCH_TERM_MAX_LENGTH } from "@/lib/search";
 import { usePredictiveSearch } from "@/lib/search/client";
 import type { PredictiveSearchProduct, SearchSuggestion } from "@/lib/search/types";
 
-export function SearchModal() {
+export interface SearchModalLabels {
+  clear?: string;
+  close?: string;
+  noResults?: string;
+  placeholder?: string;
+  products?: string;
+  recentlyViewed?: string;
+  search?: string;
+  viewAll?: string;
+}
+
+export function SearchModal({ labels }: { labels?: SearchModalLabels } = {}) {
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
@@ -38,13 +49,13 @@ export function SearchModal() {
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <SearchTrigger />
-      <SearchDialogContent open={open} onClose={() => setOpen(false)} />
+      <SearchTrigger label={labels?.search} />
+      <SearchDialogContent labels={labels} open={open} onClose={() => setOpen(false)} />
     </Dialog>
   );
 }
 
-function SearchTrigger() {
+function SearchTrigger({ label = "Search" }: { label?: string }) {
   return (
     <DialogTrigger
       render={
@@ -53,14 +64,22 @@ function SearchTrigger() {
           className="flex items-center justify-center text-foreground hover:text-foreground/80 transition-colors"
         >
           <Search className="size-5" />
-          <span className="sr-only">Search</span>
+          <span className="sr-only">{label}</span>
         </button>
       }
     />
   );
 }
 
-function SearchDialogContent({ onClose, open }: { onClose: () => void; open: boolean }) {
+function SearchDialogContent({
+  labels,
+  onClose,
+  open,
+}: {
+  labels?: SearchModalLabels;
+  onClose: () => void;
+  open: boolean;
+}) {
   const inputRef = useRef<HTMLInputElement>(null);
   const router = useRouter();
   const { query, setQuery, results, isLoading, activeIndex, setActiveIndex, reset } =
@@ -132,7 +151,7 @@ function SearchDialogContent({ onClose, open }: { onClose: () => void; open: boo
         }}
       >
         <div className="w-full max-w-xl h-fit">
-          <DialogTitle className="sr-only">Search</DialogTitle>
+          <DialogTitle className="sr-only">{labels?.search ?? "Search"}</DialogTitle>
           <div className="bg-background rounded-xl shadow-lg overflow-hidden duration-200">
             <form onSubmit={handleSubmit} className="flex items-center gap-3 px-4 py-3">
               <Search className="size-4 shrink-0 text-foreground/40" />
@@ -141,7 +160,7 @@ function SearchDialogContent({ onClose, open }: { onClose: () => void; open: boo
                 type="text"
                 name="q"
                 role="combobox"
-                placeholder="Search products"
+                placeholder={labels?.placeholder ?? "Search products"}
                 maxLength={SEARCH_TERM_MAX_LENGTH}
                 onChange={(e) => setQuery(e.target.value)}
                 onKeyDown={handleKeyDown}
@@ -165,12 +184,12 @@ function SearchDialogContent({ onClose, open }: { onClose: () => void; open: boo
                   }}
                   className="shrink-0 text-sm text-foreground/60 hover:text-foreground transition-colors"
                 >
-                  Clear
+                  {labels?.clear ?? "Clear"}
                 </button>
               )}
               <DialogPrimitive.Close className="shrink-0 flex items-center justify-center rounded-full text-foreground/40 hover:text-foreground transition-colors">
                 <X className="size-4" />
-                <span className="sr-only">Close</span>
+                <span className="sr-only">{labels?.close ?? "Close"}</span>
               </DialogPrimitive.Close>
             </form>
 
@@ -203,7 +222,9 @@ function SearchDialogContent({ onClose, open }: { onClose: () => void; open: boo
                     {products.length > 0 && (
                       <div>
                         <div className="px-4 pt-3 pb-1.5 text-xs font-medium text-foreground/50 uppercase tracking-wider">
-                          {hasQuery ? "Products" : "Recently viewed"}
+                          {hasQuery
+                            ? (labels?.products ?? "Products")
+                            : (labels?.recentlyViewed ?? "Recently viewed")}
                         </div>
                         {products.map((product, i) => (
                           <ProductResult
@@ -218,7 +239,9 @@ function SearchDialogContent({ onClose, open }: { onClose: () => void; open: boo
 
                     {hasQuery && visibleItems === 0 && (
                       <div className="px-4 py-6 text-center text-sm text-foreground/50">
-                        {`No results for "${query}"`}
+                        {labels?.noResults
+                          ? `${labels.noResults} "${query}"`
+                          : `No results for "${query}"`}
                       </div>
                     )}
 
@@ -231,7 +254,7 @@ function SearchDialogContent({ onClose, open }: { onClose: () => void; open: boo
                           }
                           className="inline-flex items-center justify-center rounded-lg bg-primary text-primary-foreground text-sm font-medium h-9 px-5 hover:bg-primary/90 transition-colors"
                         >
-                          View All
+                          {labels?.viewAll ?? "View All"}
                         </button>
                       </div>
                     )}

@@ -1,4 +1,5 @@
 import { ChevronDownIcon, SlidersHorizontalIcon } from "lucide-react";
+import { getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 
 import { ProductsGridSkeleton } from "@/components/product/products-grid";
@@ -15,19 +16,31 @@ interface BrowseToolbarProps {
   sortExclude?: SortValue[];
 }
 
-export function BrowseToolbar({ filters, resultCount, sortExclude }: BrowseToolbarProps) {
+export async function BrowseToolbar({ filters, resultCount, sortExclude }: BrowseToolbarProps) {
+  const t = await getTranslations("Collections");
+  const sortOptionLabels: Partial<Record<SortValue, string>> = {
+    "best-selling": t("bestSelling"),
+    "created-ascending": t("dateOldToNew"),
+    "created-descending": t("dateNewToOld"),
+    manual: t("bestMatches"),
+    "price-ascending": t("priceLowToHigh"),
+    "price-descending": t("priceHighToLow"),
+    "title-ascending": t("nameAToZ"),
+    "title-descending": t("nameZToA"),
+  };
+
   return (
     <ToolbarLayout
       filterSheet={
         <FilterSheet
-          label="Filters"
+          label={t("filters")}
           trigger={
             <button
               type="button"
               className="flex cursor-pointer items-center gap-2 text-sm font-medium"
             >
               <SlidersHorizontalIcon className="size-4" />
-              <span>Filters</span>
+              <span>{t("filters")}</span>
               <CollectionActiveFilterCountBadge />
             </button>
           }
@@ -36,7 +49,13 @@ export function BrowseToolbar({ filters, resultCount, sortExclude }: BrowseToolb
         </FilterSheet>
       }
       resultCount={resultCount}
-      sortSelect={<CollectionsSortSelect exclude={sortExclude} />}
+      sortSelect={
+        <CollectionsSortSelect
+          exclude={sortExclude}
+          sortLabel={t("sort")}
+          sortOptionLabels={sortOptionLabels}
+        />
+      }
     />
   );
 }

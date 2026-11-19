@@ -1,5 +1,8 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+import type { ReactNode } from "react";
+
 import { useCart } from "@/lib/cart/client";
 import { calculateTierProgress } from "@/lib/cart/tier";
 import { CART_TIERS } from "@/lib/cart/tier-config";
@@ -9,13 +12,16 @@ interface CartTieredProgressProps {
   className?: string;
 }
 
+function StrongChunk(chunks: ReactNode) {
+  return <strong className="font-semibold text-foreground">{chunks}</strong>;
+}
+
 export function CartTieredProgress({ className = "" }: CartTieredProgressProps) {
+  const t = useTranslations("TieredProgress");
   const subtotal = useCart((state) => state.data.cost.subtotalAmount);
   const isPending = useCart((state) =>
     Boolean(state.pending.cost || state.revalidating || state.loading),
   );
-
-
 
   const amount = Number(subtotal?.amount ?? 0);
   const currencyCode = subtotal?.currencyCode ?? "USD";
@@ -29,16 +35,15 @@ export function CartTieredProgress({ className = "" }: CartTieredProgressProps) 
       <div className="text-xs text-foreground transition-opacity" data-pending={isPending}>
         {isMaxTier ? (
           <span className="font-medium text-emerald-600 dark:text-emerald-400">
-            🎉 You have unlocked all tier discounts!
+            {t("unlockedAll")}
           </span>
         ) : (
           <span>
-            Add{" "}
-            <strong className="font-semibold text-foreground">
-              {formatPrice({ amount: String(amountRemaining.toFixed(2)), currencyCode })}
-            </strong>{" "}
-            more to unlock{" "}
-            <strong className="font-semibold text-foreground">{nextTier?.reward}</strong>!
+            {t.rich("addMore", {
+              amount: formatPrice({ amount: String(amountRemaining.toFixed(2)), currencyCode }),
+              reward: nextTier?.reward ?? "",
+              strong: StrongChunk,
+            })}
           </span>
         )}
       </div>
@@ -60,8 +65,9 @@ export function CartTieredProgress({ className = "" }: CartTieredProgressProps) 
           return (
             <span
               key={tier.threshold}
-              className={`transition-colors ${isReached ? "font-semibold text-foreground" : "text-muted-foreground"
-                }`}
+              className={`transition-colors ${
+                isReached ? "font-semibold text-foreground" : "text-muted-foreground"
+              }`}
             >
               {formatPrice({ amount: String(tier.threshold), currencyCode })} ({tier.reward})
             </span>

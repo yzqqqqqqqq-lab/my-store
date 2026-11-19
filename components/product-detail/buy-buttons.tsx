@@ -15,10 +15,26 @@ import type { ProductFormVariant, SellingPlanAllocation } from "@/lib/product/ty
 
 import { BuyWithShopLogo } from "./buy-with-shop-logo";
 
+export interface BuyButtonsLabels {
+  addToCart?: string;
+  addingToCart?: string;
+  chooseBundleItems?: string;
+  decreaseQuantity?: string;
+  increaseQuantity?: string;
+  itemQuantity?: string;
+  oneTimePurchase?: string;
+  outOfStock?: string;
+  purchaseOptions?: string;
+  recurringPurchase?: string;
+  subscriptionDetails?: string;
+  subscriptionUnavailable?: string;
+}
+
 interface BuyButtonsProps {
   availableForSale?: boolean;
   buyWithShop?: boolean;
   fallbackVariant: ProductFormVariant | undefined;
+  labels?: BuyButtonsLabels;
   onAddToCart?: () => void;
   quantityPicker?: boolean;
 }
@@ -27,6 +43,7 @@ export function BuyButtons({
   availableForSale = true,
   buyWithShop = true,
   fallbackVariant,
+  labels,
   onAddToCart,
   quantityPicker = true,
 }: BuyButtonsProps) {
@@ -58,12 +75,12 @@ export function BuyButtons({
     variants: [{ id: selectedVariant.id, quantity }],
   });
   const getButtonText = () => {
-    if (pending) return "Adding to Cart...";
-    if (isSelectionUnresolved) return "Add to Cart";
-    if (requiresBundleConfiguration) return "Choose bundle items";
-    if (missingRequiredPlan) return "Subscription unavailable";
-    if (isOutOfStock) return "Out of Stock";
-    return "Add to Cart";
+    if (pending) return labels?.addingToCart ?? "Adding to Cart...";
+    if (isSelectionUnresolved) return labels?.addToCart ?? "Add to Cart";
+    if (requiresBundleConfiguration) return labels?.chooseBundleItems ?? "Choose bundle items";
+    if (missingRequiredPlan) return labels?.subscriptionUnavailable ?? "Subscription unavailable";
+    if (isOutOfStock) return labels?.outOfStock ?? "Out of Stock";
+    return labels?.addToCart ?? "Add to Cart";
   };
   return (
     <form
@@ -87,6 +104,7 @@ export function BuyButtons({
     >
       <PurchaseOptions
         disabled={pending || isSelectionUnresolved}
+        labels={labels}
         onSelect={setPurchaseOption}
         plans={plans}
         price={selectedVariant.price}
@@ -99,13 +117,13 @@ export function BuyButtons({
       <div className="flex flex-wrap gap-2.5">
         {quantityPicker ? (
           <div
-            aria-label="Item quantity"
+            aria-label={labels?.itemQuantity ?? "Item quantity"}
             className="grid h-12 w-32 shrink-0 grid-cols-[3rem_2rem_3rem] rounded-lg bg-background ring-1 ring-border ring-inset"
             role="group"
           >
             <button
               type="button"
-              aria-label="Decrease quantity"
+              aria-label={labels?.decreaseQuantity ?? "Decrease quantity"}
               className="flex size-12 cursor-pointer items-center justify-center p-0 disabled:cursor-not-allowed disabled:opacity-50"
               disabled={quantity === 1}
               onClick={() => setQuantity((currentQuantity) => Math.max(1, currentQuantity - 1))}
@@ -121,7 +139,7 @@ export function BuyButtons({
             </span>
             <button
               type="button"
-              aria-label="Increase quantity"
+              aria-label={labels?.increaseQuantity ?? "Increase quantity"}
               className="flex size-12 cursor-pointer items-center justify-center p-0 disabled:cursor-not-allowed disabled:opacity-50"
               disabled={quantity === 99}
               onClick={() => setQuantity((currentQuantity) => Math.min(99, currentQuantity + 1))}
@@ -181,6 +199,7 @@ export function BuyButtons({
 
 interface PurchaseOptionsProps {
   disabled?: boolean;
+  labels?: BuyButtonsLabels;
   onSelect?: (id: string) => void;
   plans: SellingPlanAllocation[];
   price: Money;
@@ -190,6 +209,7 @@ interface PurchaseOptionsProps {
 
 export function PurchaseOptions({
   disabled = false,
+  labels,
   onSelect,
   plans,
   price,
@@ -201,9 +221,13 @@ export function PurchaseOptions({
 
   return (
     <fieldset className="grid gap-2.5" disabled={disabled}>
-      <legend className="pb-2.5 text-sm font-medium">Purchase options</legend>
+      <legend className="pb-2.5 text-sm font-medium">
+        {labels?.purchaseOptions ?? "Purchase options"}
+      </legend>
       {[
-        ...(!requiresSellingPlan ? [{ id: "", name: "One-time purchase", price }] : []),
+        ...(!requiresSellingPlan
+          ? [{ id: "", name: labels?.oneTimePurchase ?? "One-time purchase", price }]
+          : []),
         ...plans.map((allocation) => ({
           id: allocation.sellingPlan.id,
           name: allocation.sellingPlan.name,
@@ -231,8 +255,10 @@ export function PurchaseOptions({
       ))}
       {selectedPlan ? (
         <p className="text-sm text-muted-foreground">
-          Recurring purchase.{" "}
-          {selectedPlan.sellingPlan.description || "Subscription details are shown at checkout."}
+          {labels?.recurringPurchase ?? "Recurring purchase."}{" "}
+          {selectedPlan.sellingPlan.description ||
+            labels?.subscriptionDetails ||
+            "Subscription details are shown at checkout."}
         </p>
       ) : null}
     </fieldset>

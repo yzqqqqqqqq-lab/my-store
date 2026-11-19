@@ -1,13 +1,17 @@
 import { withBotId } from "botid/next/config";
 import { withEve } from "eve/next";
 import type { NextConfig } from "next";
+import createNextIntlPlugin from "next-intl/plugin";
 
 import { shopConfig } from "./lib/config";
 import { withShopConfig } from "./lib/config/server";
 
+const withNextIntl = createNextIntlPlugin("./lib/i18n/request/server.ts");
+
 const nextConfig: NextConfig = {
   cacheComponents: true,
   images: {
+    dangerouslyAllowLocalIP: true,
     deviceSizes: [1320, 1920],
     imageSizes: [],
     minimumCacheTTL: 31536000,
@@ -33,7 +37,7 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default withShopConfig(nextConfig, [
+export default withShopConfig(withNextIntl(nextConfig), [
   shopConfig.botid.isEnabled && withBotId,
   shopConfig.agent.isEnabled && withEve,
 ]);

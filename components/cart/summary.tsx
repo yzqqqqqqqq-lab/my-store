@@ -2,6 +2,7 @@
 
 import type { CartData } from "@shopify/hydrogen";
 import { Loader2 } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { Price } from "@/components/product/price";
 import { Button } from "@/components/ui/button";
@@ -14,13 +15,14 @@ interface CartSummaryProps {
 }
 
 export function CartSummary({ cart }: CartSummaryProps) {
+  const t = useTranslations("Cart");
   return (
     <div className="grid gap-5">
       <div className="grid gap-2.5">
         <DiscountForm cart={cart} />
         <CartTotal cart={cart} />
       </div>
-      <CartCheckout label="Go to Checkout" />
+      <CartCheckout label={t("goToCheckout")} />
     </div>
   );
 }
@@ -30,6 +32,8 @@ interface CartTotalProps {
 }
 
 export function CartTotal({ cart }: CartTotalProps) {
+  const t = useTranslations("Cart");
+  const tCommon = useTranslations("Common");
   const isCostPending = useCart((state) =>
     Boolean(state.loading || state.pending.cost || state.revalidating),
   );
@@ -37,19 +41,19 @@ export function CartTotal({ cart }: CartTotalProps) {
   return (
     <div
       aria-busy={isCostPending || undefined}
-      aria-label="Estimated total"
+      aria-label={t("estimatedTotal")}
       className="grid gap-1"
       role="group"
     >
       <div className="flex items-baseline justify-between text-base text-foreground">
-        <span>Estimated total</span>
+        <span>{t("estimatedTotal")}</span>
         {isCostPending || !currencyCode ? (
-          <span className="font-medium text-muted-foreground text-xl">Updating…</span>
+          <span className="font-medium text-muted-foreground text-xl">{tCommon("updating")}</span>
         ) : (
           <Price amount={amount} className="font-medium text-xl" currencyCode={currencyCode} />
         )}
       </div>
-      <p className="text-muted-foreground text-xs">Taxes and shipping calculated at checkout.</p>
+      <p className="text-muted-foreground text-xs">{t("taxShippingNote")}</p>
     </div>
   );
 }
@@ -58,7 +62,9 @@ interface CartCheckoutProps {
   label?: string;
 }
 
-export function CartCheckout({ label = "Checkout" }: CartCheckoutProps) {
+export function CartCheckout({ label }: CartCheckoutProps) {
+  const t = useTranslations("Cart");
+  const displayLabel = label ?? t("checkout");
   const {
     checkoutError,
     checkoutErrorId,
@@ -81,7 +87,7 @@ export function CartCheckout({ label = "Checkout" }: CartCheckoutProps) {
           <Loader2 className="size-4 animate-spin" aria-hidden="true" />
         ) : null}
         <span>
-          {isCheckingOut ? "Redirecting..." : isUpdatingCart ? "Updating cart..." : label}
+          {isCheckingOut ? t("redirecting") : isUpdatingCart ? t("updatingCart") : displayLabel}
         </span>
       </Button>
       {checkoutError ? (

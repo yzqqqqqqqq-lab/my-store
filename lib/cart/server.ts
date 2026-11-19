@@ -13,6 +13,7 @@ import { getReadonlyCustomerSessionManager } from "@/lib/auth/server";
 import { cartHandlers, createCustomerCartHandlers } from "@/lib/cart/request";
 import type { Cart, CartSeedData } from "@/lib/cart/types";
 import { shopConfig } from "@/lib/config";
+import type { CommerceLocale } from "@/lib/config/types";
 import { createRequestStorefrontClient } from "@/lib/shopify/storefront/server";
 
 export async function getCartIdFromCookie(): Promise<string | undefined> {
@@ -20,10 +21,10 @@ export async function getCartIdFromCookie(): Promise<string | undefined> {
   return getCartId({ cookie }) ?? undefined;
 }
 
-const getRequestContext = cache(() => {
+const getRequestContext = cache((commerceLocale?: CommerceLocale) => {
   const i18n = {
-    country: shopConfig.localization.country,
-    language: shopConfig.localization.language,
+    country: commerceLocale?.country ?? shopConfig.localization.country,
+    language: commerceLocale?.language ?? shopConfig.localization.language,
   };
   // An empty request ID suppresses Hydrogen's synchronous UUID fallback.
   return createShopifyRequestContext({
@@ -32,8 +33,8 @@ const getRequestContext = cache(() => {
   });
 });
 
-async function getHandlerContext() {
-  const requestContext = getRequestContext();
+async function getHandlerContext(commerceLocale?: CommerceLocale) {
+  const requestContext = getRequestContext(commerceLocale);
   const storefrontClient = createRequestStorefrontClient(requestContext);
   if (!shopConfig.auth.isEnabled) return { handlers: cartHandlers, storefrontClient };
 
@@ -49,8 +50,11 @@ async function getHandlerContext() {
   };
 }
 
-async function getCartData(cartId: string | undefined): Promise<CartSeedData> {
-  const { handlers, ...context } = await getHandlerContext();
+async function getCartData(
+  cartId: string | undefined,
+  commerceLocale?: CommerceLocale,
+): Promise<CartSeedData> {
+  const { handlers, ...context } = await getHandlerContext(commerceLocale);
   const url = new URL("/api/cart", shopConfig.site.url);
   if (cartId) url.searchParams.set("cartId", cartId);
   const { data } = await handlers.get({ ...context, request: new Request(url) } as never);
@@ -58,12 +62,14 @@ async function getCartData(cartId: string | undefined): Promise<CartSeedData> {
 }
 
 // Carts are never put in the Next.js data cache — layout and page share only this per-request promise.
-export const seedCartData = cache(async (): Promise<CartSeedData> => {
-  return getCartData(await getCartIdFromCookie());
-});
+export const seedCartData = cache(
+  async (commerceLocale?: CommerceLocale): Promise<CartSeedData> => {
+    return getCartData(await getCartIdFromCookie(), commerceLocale);
+  },
+);
 
-export async function getCart(): Promise<Cart | undefined> {
-  const { cart } = await seedCartData();
+export async function getCart(commerceLocale?: CommerceLocale): Promise<Cart | undefined> {
+  const { cart } = await seedCartData(commerceLocale);
   return cart ?? undefined;
 }
 

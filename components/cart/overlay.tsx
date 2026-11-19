@@ -1,6 +1,7 @@
 "use client";
 
 import { Loader2, XIcon } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 
 import { Button } from "@/components/ui/button";
@@ -35,6 +36,7 @@ interface CartOverlayProps {
 }
 
 export function CartOverlay({ description, title }: CartOverlayProps) {
+  const t = useTranslations("Cart");
   const { isOverlayOpen, setOverlayOpen } = useCartDrawer();
 
   return (
@@ -46,7 +48,7 @@ export function CartOverlay({ description, title }: CartOverlayProps) {
             <CartCountBadge />
           </div>
           <SheetClose
-            aria-label="Close cart"
+            aria-label={t("closeCart")}
             className="flex cursor-pointer items-center justify-center text-muted-foreground transition-colors hover:text-foreground"
           >
             <XIcon className="size-5" />
@@ -60,6 +62,7 @@ export function CartOverlay({ description, title }: CartOverlayProps) {
 }
 
 function OverlayContent() {
+  const t = useTranslations("Cart");
   const router = useRouter();
   const cart = useCart((state) => state.data);
   const isLoading = useCart((state) => state.loading);
@@ -68,7 +71,7 @@ function OverlayContent() {
     return (
       <div className="flex h-full items-center justify-center gap-2.5" role="status">
         <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-        Loading cart…
+        {t("loadingCart")}
       </div>
     );
   }
@@ -77,7 +80,7 @@ function OverlayContent() {
       <div className="flex h-full flex-col gap-5 px-2.5">
         <CartWarnings />
         <div className="flex flex-1 flex-col items-center justify-center text-center">
-          <h3 className="mb-6 text-2xl">Your cart is empty</h3>
+          <h3 className="mb-6 text-2xl">{t("emptyTitle")}</h3>
           <Button
             onClick={() => {
               setOverlayOpen(false);
@@ -85,7 +88,7 @@ function OverlayContent() {
             }}
             className="h-12 px-8"
           >
-            Continue Shopping
+            {t("continueShopping")}
           </Button>
         </div>
       </div>

@@ -5,16 +5,20 @@ import { Container } from "@/components/ui/container";
 import { Link } from "@/components/ui/link";
 import { Sections } from "@/components/ui/sections";
 import { shopConfig } from "@/lib/config";
+import { getCommerceLocale } from "@/lib/i18n";
 import type { MenuItem } from "@/lib/menu/types";
+import { getLocale } from "@/lib/params/server";
 import { getShopPolicies } from "@/lib/policies/server";
 
 import { SocialLinks } from "./social-links";
 import type { SocialLink } from "./social-links";
 
 export async function Footer() {
+  const locale = await getLocale().catch(() => "en-US" as const);
+  const commerceLocale = getCommerceLocale(locale);
   const socialLinks: SocialLink[] = [];
   const items: MenuItem[] = [];
-  const policies = await getShopPolicies({}).catch(() => []);
+  const policies = await getShopPolicies({ locale: commerceLocale }).catch(() => []);
   return (
     <footer>
       {/* pb-22 clears the fixed agent ActionBar pill when it renders */}

@@ -6,7 +6,8 @@ import {
   CUSTOMER_ACCOUNT_LOGOUT_PATH,
   CUSTOMER_ACCOUNT_REFRESH_PATH,
 } from "@shopify/hydrogen/customer-account";
-import { NextResponse, type NextRequest } from "next/server";
+import createMiddleware from "next-intl/middleware";
+import { NextRequest, NextResponse } from "next/server";
 
 import {
   createCustomerRequestContext,
@@ -18,6 +19,9 @@ import {
 import { cartHandlers, createCustomerCartHandlers } from "@/lib/cart/request";
 import { getRefinedCollectionPath, isRefinedCollectionPath } from "@/lib/collections";
 import { shopConfig } from "@/lib/config";
+import { defaultLocale, getCommerceLocale, isEnabledLocale, LOCALE_COOKIE_NAME } from "@/lib/i18n";
+import { routing } from "@/lib/i18n/routing";
+import type { Locale } from "@/lib/i18n/types";
 import { getMarkdownRewritePath } from "@/lib/markdown/representation";
 import { predictiveSearchHandlers } from "@/lib/search/request";
 import { SHOPIFY_ROUTE_TEMPLATES } from "@/lib/shopify/routing";
@@ -30,9 +34,25 @@ const AUTH_PATHS = new Set<string>([
   CUSTOMER_ACCOUNT_REFRESH_PATH,
 ]);
 
+const handleI18n = createMiddleware(routing);
+
+function resolveRequestLocale(request: NextRequest): Locale {
+  const segments = request.nextUrl.pathname.split("/").filter(Boolean);
+  if (segments.length > 0 && isEnabledLocale(segments[0])) {
+    return segments[0];
+  }
+  const cookieLocale = request.cookies.get(LOCALE_COOKIE_NAME)?.value;
+  if (cookieLocale && isEnabledLocale(cookieLocale)) {
+    return cookieLocale;
+  }
+  return defaultLocale;
+}
+
 export async function proxy(request: NextRequest): Promise<Response> {
   const pathname = request.nextUrl.pathname;
-  const requestContext = createCustomerRequestContext(request);
+  const locale = resolveRequestLocale(request);
+  const commerceLocale = getCommerceLocale(locale);
+  const requestContext = createCustomerRequestContext(request, commerceLocale);
   const isAuthPath = shopConfig.auth.isEnabled && AUTH_PATHS.has(pathname);
   const customerSession =
     isAuthPath || (shopConfig.auth.isEnabled && pathname === "/api/cart")
@@ -58,13 +78,21 @@ export async function proxy(request: NextRequest): Promise<Response> {
   const headers = requestContext.getForwardedRequestHeaders();
   const rewritePath =
     getMarkdownRewritePath(request) ?? getRefinedCollectionPath(pathname, request.nextUrl.search);
-  const response = rewritePath
-    ? NextResponse.rewrite(new URL(`${rewritePath}${request.nextUrl.search}`, request.url), {
+  if (rewritePath) {
+    const response = NextResponse.rewrite(
+      new URL(`${rewritePath}${request.nextUrl.search}`, request.url),
+      {
         request: { headers },
-      })
-    : NextResponse.next({
-        request: { headers: forwardCustomerRefreshAttempt(request.nextUrl, headers) },
-      });
+      },
+    );
+    requestContext.applyResponseHeaders(response.headers);
+    return response;
+  }
+
+  const i18nRequest = new NextRequest(request, {
+    headers: forwardCustomerRefreshAttempt(request.nextUrl, headers),
+  });
+  const response = handleI18n(i18nRequest);
   requestContext.applyResponseHeaders(response.headers);
   return response;
 }
@@ -89,7 +117,21 @@ function customerHandlers(
 
 export const config = {
   matcher: [
-    // Only named static and metadata files skip the proxy: Shopify's dotted routes and `.md` mirrors must still match.
-    "/((?!_next/static|_next/image|_next/data|_vercel|eve(?:/|$)|_eve_internal(?:/|$)|agent/ucp-profile\\.json$|apple-icon\\.png$|favicon\\.ico$|icon\\.svg$|icons/|llms\\.txt$|manifest\\.webmanifest$|og-default\\.png$|robots\\.txt$|sitemap\\.xml$|sitemap/).*)",
+    "/api/cart",
+    "/api/predictive-search",
+    "/api/mcp",
+    "/api/ucp/mcp",
+    "/api/:apiVersion(unstable|2\\d{3}-\\d{2})/graphql.json",
+    "/__shopify/:path*",
+    "/.well-known/:path*",
+    "/agent/:action(handoff|buyer-claims).:format",
+    "/cart.:format(js|json)",
+    "/cart/:operation(add|update|change|clear).:format(js|json)",
+    "/:page(index|search).md",
+    "/:resource(collections|products)/:handle.md",
+    "/:locale([a-zA-Z]{2}(?:-[a-zA-Z]{2})?)/agent/:action(handoff|buyer-claims).:format",
+    "/:locale([a-zA-Z]{2}(?:-[a-zA-Z]{2})?)/cart.:format(js|json)",
+    "/:locale([a-zA-Z]{2}(?:-[a-zA-Z]{2})?)/cart/:operation(add|update|change|clear).:format(js|json)",
+    "/((?!api|eve(?:/|$)|_eve_internal(?:/|$)|_next/static|_next/image|_next/data|_vercel|favicon.ico|.*\\..*).*)",
   ],
 };

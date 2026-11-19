@@ -18,7 +18,17 @@ const SORT_LABELS: Record<SortValue, string> = {
   "title-descending": "Name: Z-A",
 };
 
-export function CollectionsSortSelect({ exclude = [] }: { exclude?: SortValue[] } = {}) {
+interface CollectionsSortSelectProps {
+  exclude?: SortValue[];
+  sortLabel?: string;
+  sortOptionLabels?: Partial<Record<SortValue, string>>;
+}
+
+export function CollectionsSortSelect({
+  exclude = [],
+  sortLabel = "Sort",
+  sortOptionLabels = {},
+}: CollectionsSortSelectProps = {}) {
   const { reverse, sortKey, status } = useCollection();
   const { setSortByValue } = useCollectionActions();
   const options = SORT_VALUES.filter((value) => !exclude.includes(value));
@@ -29,12 +39,12 @@ export function CollectionsSortSelect({ exclude = [] }: { exclude?: SortValue[] 
       disabled={status === "loading"}
     >
       <SelectTrigger className="border-0 shadow-none bg-transparent px-0">
-        <span>Sort</span>
+        <span>{sortLabel}</span>
       </SelectTrigger>
       <SelectContent>
         {options.map((value) => (
           <SelectItem key={value} value={value}>
-            {SORT_LABELS[value]}
+            {sortOptionLabels[value] ?? SORT_LABELS[value]}
           </SelectItem>
         ))}
       </SelectContent>

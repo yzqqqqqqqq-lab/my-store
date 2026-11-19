@@ -2,6 +2,7 @@
 
 import type { CartLine as HydrogenCartLine } from "@shopify/hydrogen";
 import { MinusIcon, PlusIcon, Trash2Icon } from "lucide-react";
+import { useTranslations } from "next-intl";
 import Image from "next/image";
 
 import { ImagePlaceholder } from "@/components/ui/image-placeholder";
@@ -18,9 +19,10 @@ interface CartLineItemsProps {
 }
 
 export function CartLineItems({ lines }: CartLineItemsProps) {
+  const t = useTranslations("Cart");
   const keys = getLineRowKeys(lines);
   return (
-    <ul className="grid gap-5" aria-label="Cart items">
+    <ul className="grid gap-5" aria-label={t("title")}>
       {lines.map((line, index) => (
         <CartLineItem key={keys[index]} item={line} />
       ))}
@@ -47,6 +49,9 @@ interface CartLineItemProps {
 }
 
 function CartLineItem({ item }: CartLineItemProps) {
+  const t = useTranslations("Cart");
+  const tProduct = useTranslations("Product");
+  const tCommon = useTranslations("Common");
   const isPending = useCart((state) => state.pending.lines.has(item.id));
   const isCostPending = useCart((state) =>
     Boolean(state.pending.cost || state.revalidating || state.pending.lines.has(item.id)),
@@ -73,7 +78,7 @@ function CartLineItem({ item }: CartLineItemProps) {
   const compareAtUnitPrice = Number(cost.compareAtAmountPerQuantity?.amount ?? 0);
   const originalUnitPrice =
     finalUnitPrice < sellingUnitPrice ? sellingUnitPrice : compareAtUnitPrice;
-  const title = merchandise?.product.title || "Cart item";
+  const title = merchandise?.product.title || tProduct("bundleItem");
   const variantLabel = merchandise?.selectedOptions?.length
     ? merchandise.selectedOptions.map((option) => option.value).join(" / ")
     : "";
@@ -124,7 +129,9 @@ function CartLineItem({ item }: CartLineItemProps) {
           </div>
           {components.length ? (
             <div className="grid gap-1">
-              <p className="text-xs font-medium text-muted-foreground">Bundle Includes</p>
+              <p className="text-xs font-medium text-muted-foreground">
+                {tProduct("bundleIncludes")}
+              </p>
               <ul className="grid gap-0.5">
                 {components.map((component) => (
                   <li
@@ -132,7 +139,7 @@ function CartLineItem({ item }: CartLineItemProps) {
                     className="flex items-center gap-1.5 text-xs text-muted-foreground"
                   >
                     <span className="truncate">
-                      {component.merchandise?.product.title || "Bundle item"}
+                      {component.merchandise?.product.title || tProduct("bundleItem")}
                     </span>
                     {component.quantity > 1 ? <span>×{component.quantity}</span> : null}
                   </li>
@@ -149,14 +156,14 @@ function CartLineItem({ item }: CartLineItemProps) {
           {(register) => (
             <>
               <div
-                aria-label="Item quantity"
+                aria-label={tProduct("itemQuantity")}
                 className="grid h-6 grid-cols-[1.75rem_1.5rem_1.75rem] rounded-full ring-1 ring-border ring-inset"
                 role="group"
               >
                 <button
                   {...register("decrease")}
                   type="submit"
-                  aria-label={`Decrease quantity: ${lineName}`}
+                  aria-label={`${tProduct("decreaseQuantity")}: ${lineName}`}
                   className="flex h-6 cursor-pointer items-center justify-center p-0 disabled:cursor-not-allowed disabled:opacity-50"
                   disabled={isOptimistic || !canUpdateQuantity || quantity <= 1}
                 >
@@ -165,7 +172,7 @@ function CartLineItem({ item }: CartLineItemProps) {
                 <input
                   key={quantity}
                   {...register("quantity", { interactive: true, value: quantity })}
-                  aria-label={`Quantity: ${lineName}`}
+                  aria-label={`${tProduct("quantity")}: ${lineName}`}
                   className="h-6 w-6 rounded-full bg-transparent text-center text-xs font-medium tabular-nums outline-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed"
                   disabled={isOptimistic || !canUpdateQuantity}
                   max={99}
@@ -174,7 +181,7 @@ function CartLineItem({ item }: CartLineItemProps) {
                 <button
                   {...register("increase")}
                   type="submit"
-                  aria-label={`Increase quantity: ${lineName}`}
+                  aria-label={`${tProduct("increaseQuantity")}: ${lineName}`}
                   className="flex h-6 cursor-pointer items-center justify-center p-0 disabled:cursor-not-allowed disabled:opacity-50"
                   disabled={isOptimistic || !canUpdateQuantity || quantity >= 99}
                 >
@@ -186,7 +193,7 @@ function CartLineItem({ item }: CartLineItemProps) {
                 type="submit"
                 className="flex cursor-pointer items-center justify-center text-muted-foreground transition-colors hover:text-foreground disabled:cursor-not-allowed disabled:opacity-40"
                 disabled={isOptimistic || !canRemove}
-                aria-label={`Remove item: ${lineName}`}
+                aria-label={`${t("removeItem")}: ${lineName}`}
               >
                 <Trash2Icon className="size-4" />
               </button>
@@ -200,7 +207,7 @@ function CartLineItem({ item }: CartLineItemProps) {
           className="font-medium text-foreground data-[pending=true]:text-muted-foreground"
           data-pending={isCostPending || !currencyCode}
         >
-          {isCostPending || !currencyCode ? "Updating…" : price(finalUnitPrice)}
+          {isCostPending || !currencyCode ? tCommon("updating") : price(finalUnitPrice)}
         </span>
         {!isCostPending && currencyCode && originalUnitPrice > finalUnitPrice ? (
           <span className="text-xs text-muted-foreground line-through">

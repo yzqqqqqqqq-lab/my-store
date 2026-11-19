@@ -1,0 +1,102 @@
+{
+  "Common": {
+    "close": "Schließen",
+    "error": "Ein Fehler ist aufgetreten",
+    "loading": "Wird geladen...",
+    "retry": "Erneut versuchen",
+    "updating": "Wird aktualisiert…",
+    "viewAll": "Alle anzeigen",
+    "noResults": "Keine Ergebnisse"
+  },
+  "Nav": {
+    "account": "Konto",
+    "cart": "Warenkorb",
+    "search": "Produkte suchen...",
+    "shop": "Shop"
+  },
+  "Home": {
+    "heroTitle": "Ein Storefront auf Vercel Shop",
+    "heroSubtitle": "Agentenfähiger Handel, unterstützt von Shopify, Next und Eve.",
+    "featuredProducts": "Produkte"
+  },
+  "Product": {
+    "addToCart": "In den Warenkorb",
+    "addingToCart": "Wird hinzugefügt...",
+    "availableInBundles": "In Paketen erhältlich",
+    "bundleIncludes": "Paket beinhaltet",
+    "bundleItem": "Paketartikel",
+    "choose": "Auswählen",
+    "chooseBundleItems": "Paketartikel auswählen",
+    "decreaseQuantity": "Menge verringern",
+    "increaseQuantity": "Menge erhöhen",
+    "itemQuantity": "Artikelmenge",
+    "oneTimePurchase": "Einmaliger Kauf",
+    "outOfStock": "Ausverkauft",
+    "pairsWellWith": "Passt gut zu",
+    "purchaseOptions": "Kaufoptionen",
+    "quantity": "Menge",
+    "recurringPurchase": "Wiederkehrender Kauf.",
+    "subscriptionDetails": "Abonnementdetails werden an der Kasse angezeigt.",
+    "subscriptionUnavailable": "Abonnement nicht verfügbar",
+    "youMayAlsoLike": "Das könnte Ihnen auch gefallen"
+  },
+  "Cart": {
+    "apply": "Anwenden",
+    "checkout": "Zur Kasse",
+    "closeCart": "Warenkorb schließen",
+    "continueShopping": "Weiter einkaufen",
+    "discount": "Rabatt",
+    "discountCode": "Rabattcode",
+    "discounts": "Rabatte",
+    "emptyTitle": "Ihr Warenkorb ist leer",
+    "enterValidDiscount": "Geben Sie einen gültigen Rabattcode ein",
+    "estimatedTotal": "Geschätzte Gesamtsumme",
+    "goToCheckout": "Zur Kasse gehen",
+    "loadingCart": "Warenkorb wird geladen…",
+    "notApplicable": "Nicht anwendbar",
+    "redirecting": "Weiterleitung...",
+    "removeDiscount": "Rabatt entfernen",
+    "removeItem": "Artikel entfernen",
+    "reviewItems": "Überprüfen Sie Ihre Artikel und gehen Sie zur Kasse",
+    "taxShippingNote": "Steuern und Versand werden an der Kasse berechnet.",
+    "title": "Warenkorb",
+    "updatingCart": "Warenkorb wird aktualisiert..."
+  },
+  "TieredProgress": {
+    "addMore": "Noch <strong>{amount}</strong> hinzufügen, um <strong>{reward}</strong> freizuschalten!",
+    "unlockedAll": "🎉 Sie haben alle Rabattstufen freigeschaltet!"
+  },
+  "Collections": {
+    "allProductsTitle": "Produkte",
+    "applyPrice": "Preis anwenden",
+    "bestMatches": "Beste Treffer",
+    "bestSelling": "Bestseller",
+    "dateNewToOld": "Datum: Neu nach Alt",
+    "dateOldToNew": "Datum: Alt nach Neu",
+    "filterBy": "Filtern nach {filter}: {value}",
+    "filters": "Filter",
+    "from": "Von",
+    "maxPrice": "Höchstpreis",
+    "minPrice": "Mindestpreis",
+    "nameAToZ": "Name: A-Z",
+    "nameZToA": "Name: Z-A",
+    "noProductsAvailable": "Keine Produkte verfügbar",
+    "noProductsFound": "Keine Produkte gefunden",
+    "noProductsMatch": "Wir konnten keine Produkte für „{query}“ finden",
+    "priceHighToLow": "Preis: Hoch nach Niedrig",
+    "priceLowToHigh": "Preis: Niedrig nach Hoch",
+    "priceRange": "Preis",
+    "removeFilter": "Filter entfernen: {label}",
+    "sort": "Sortieren",
+    "to": "Bis"
+  },
+  "Search": {
+    "resultsFor": "für „{query}“",
+    "searchResultsFor": "Suchergebnisse für „{query}“",
+    "title": "Suche"
+  },
+  "Footer": {
+    "allRightsReserved": "Alle Rechte vorbehalten.",
+    "poweredBy": "Bereitgestellt von Shopify"
+  }
+}
